@@ -1,7 +1,89 @@
 # DNZ-ECOM — Sistem E-Commerce DNZ Ban & Sparepart Motor
 
+Implementasi dari dokumen SDD kelompok **Ikhlas Digital** 
+Aplikasi web e-commerce ban dan sparepart motor: PHP 8 + MySQL + HTML/CSS/JS.
+
+**Anggota:** Muhammad Boby Ramadhani · Fadhil Abrar Faiq · Ahmad Qodhil Khusain · Aditya Wahyu Aji Pangestu · Muhammad Faiz Fahrizal
+**Dosen pengampu:** Tri Listyorini
+
 Implementasi SDD kelompok Ikhlas Digital (IFE303): PHP 8.3 (tanpa framework) + MySQL 8 + front-end responsif (HTML/CSS/JS).
 Dapat dipasang di HP sebagai aplikasi (PWA) atau dibungkus menjadi APK (lihat bagian akhir).
+
+---
+
+## Cara menjalankan
+
+**Kebutuhan:** XAMPP (PHP 8.1+ dan MySQL) dan Git.
+
+1. **Clone proyek**
+   ```bash
+   git clone https://github.com/qodhilkhusain-lab/CV_IKHLASDIGITAL.git
+   cd CV_IKHLASDIGITAL
+   ```
+2. **Nyalakan MySQL** di XAMPP Control Panel (klik Start pada MySQL).
+3. **Impor database:** buka http://localhost/phpmyadmin → tab **Import** → pilih `database/dnzban_db.sql` → **Import**.
+4. **Buat file `.env`:**
+   ```bash
+   cp .env.example .env
+   ```
+   Lalu ubah isinya menjadi:
+   ```
+   DB_HOST=127.0.0.1
+   DB_NAME=dnzban_db
+   DB_USER=root
+   DB_PASS=
+   JWT_SECRET=teks-acak-bebas-yang-panjang
+   MIDTRANS_SERVER_KEY=
+   MIDTRANS_IS_PRODUCTION=false
+   ```
+5. **Jalankan server** (dari folder proyek):
+   ```bash
+   # macOS
+   /Applications/XAMPP/xamppfiles/bin/php -S 127.0.0.1:8080 -t public public/router.php
+   # Windows
+   C:\xampp\php\php.exe -S 127.0.0.1:8080 -t public public/router.php
+   ```
+6. **Buka** http://127.0.0.1:8080
+
+> Jika muncul "Terjadi kesalahan pada server": pastikan MySQL sudah Start dan `.env` sudah dibuat dan disimpan.
+
+---
+
+## Akun demo
+
+Kata sandi semua akun: `password123`
+
+| Peran | Email |
+|---|---|
+| Konsumen | `budi@mail.com` |
+| Admin Toko | `admin@dnzban.com` |
+| Pemilik Toko | `owner@dnzban.com` |
+
+---
+
+## Alur yang bisa dicek (3 menit)
+
+1. **Konsumen** (`budi@mail.com`): cari/filter produk di katalog → **+ Keranjang** → **Keranjang** → **Checkout** → **Buat Pesanan & Bayar** → klik **Simulasikan Berhasil** (pembayaran memakai mode simulasi Midtrans).
+2. **Admin Toko** (`admin@dnzban.com`): menu **Kelola Pesanan** → klik **Proses**, lalu **Kirim**. Menu **Kelola Produk** untuk tambah/ubah produk, stok, dan unggah foto.
+3. **Konsumen** lagi: menu **Pesanan Saya** → klik **Pesanan Diterima** setelah status DIKIRIM.
+4. **Pemilik Toko** (`owner@dnzban.com`): lihat ringkasan penjualan, klik **Simpan Laporan**, lalu unduh **CSV** atau **PDF**.
+
+---
+
+## Kesesuaian dengan SDD
+
+| Bagian SDD | Lokasi di proyek |
+|---|---|
+| Bab IV Desain Basis Data (DDL) | `database/dnzban_db.sql` (13 tabel) |
+| Bab V Layar WF-01 s.d. WF-08 | `public/assets/app.js` dan `public/assets/style.css` |
+| Bab VII API Internal | `app/api.php` (endpoint `/api/v1/...`) |
+| Keamanan integrasi (hash sandi, JWT, RBAC, webhook) | `app/bootstrap.php` dan `app/api.php` |
+| Contoh deployment Nginx | `docs/nginx.conf` |
+| Tangkapan layar hasil uji | `docs/screens/` |
+
+**Aturan bisnis yang diterapkan:** harga satuan pesanan dikunci saat checkout · stok berkurang saat checkout dan kembali jika pesanan dibatalkan · pesanan hanya bisa DIPROSES/DIKIRIM jika pembayaran BERHASIL · status tidak bisa mundur (DIPESAN → DIPROSES → DIKIRIM → SELESAI).
+
+**Catatan:** pembayaran berjalan di mode simulasi (tanpa Server Key Midtrans). Untuk Midtrans asli, isi `MIDTRANS_SERVER_KEY` di `.env`.
 
 ## Struktur
 ```
